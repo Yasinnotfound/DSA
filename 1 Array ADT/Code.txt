@@ -1,0 +1,186 @@
+#include <stdio.h>
+#include <time.h>
+
+
+struct Array {
+    int A[50];
+    int size;     // total capacity
+    int length;   // number of elements currently stored
+};
+
+/*Display function*/
+void Display(struct Array arr) {
+    for (int i = 0; i < arr.length; i++)
+        printf("%d ", arr.A[i]);
+    printf("\n");
+}
+
+/*Add/Append function*/
+void Append(struct Array *arr, int x) {
+    if (arr->length < arr->size)
+        arr->A[arr->length++] = x;
+}
+
+/*Insert function*/
+void Insert(struct Array *arr, int index, int x) {
+    if (index >= 0 && index <= arr->length && arr->length < arr->size) {
+        for (int i = arr->length; i > index; i--)
+            arr->A[i] = arr->A[i - 1];
+        arr->A[index] = x;
+        arr->length++;
+    }
+}
+
+/*Delete function*/
+int Delete(struct Array *arr, int index) {
+    if (index >= 0 && index < arr->length) {
+        int x = arr->A[index];
+        for (int i = index; i < arr->length - 1; i++)
+            arr->A[i] = arr->A[i + 1];
+        arr->length--;
+        return x;
+    }
+    return -1;
+}
+
+/*Search function*/
+// Linear search: works on any array
+int LinearSearch(struct Array arr, int key) {
+    for (int i = 0; i < arr.length; i++)
+        if (arr.A[i] == key) return i;
+    return -1;
+}
+
+// Binary search: array must be sorted
+int BinarySearch(struct Array arr, int key) {
+    int low = 0, high = arr.length - 1;
+    while (low <= high) {
+        int mid = (low + high) / 2;
+        if (key == arr.A[mid]) return mid;
+        else if (key < arr.A[mid]) high = mid - 1;
+        else low = mid + 1;
+    }
+    return -1;
+}
+
+/*Get/Set function*/
+int Get(struct Array arr, int index) {
+    if (index >= 0 && index < arr.length)
+        return arr.A[index];
+    return -1;
+}
+
+void Set(struct Array *arr, int index, int x) {
+    if (index >= 0 && index < arr->length)
+        arr->A[index] = x;
+}
+
+/*Max/Min function*/
+int Max(struct Array arr) {
+    int max = arr.A[0];
+    for (int i = 1; i < arr.length; i++)
+        if (arr.A[i] > max) max = arr.A[i];
+    return max;
+}
+
+int Min(struct Array arr) {
+    int min = arr.A[0];
+    for (int i = 1; i < arr.length; i++)
+        if (arr.A[i] < min) min = arr.A[i];
+    return min;
+}
+
+/*Reverse function*/
+void Reverse(struct Array *arr) {
+    for (int i = 0, j = arr->length - 1; i < j; i++, j--) {
+        int temp = arr->A[i];
+        arr->A[i] = arr->A[j];
+        arr->A[j] = temp;
+    }
+}
+
+/*Shift left/right function*/
+void ShiftLeft(struct Array *arr) {
+    for (int i = 0; i < arr->length - 1; i++)
+        arr->A[i] = arr->A[i + 1];
+    arr->A[arr->length - 1] = 0;
+}
+
+void ShiftRight(struct Array *arr) {
+    for (int i = arr->length - 1; i > 0; i--)
+        arr->A[i] = arr->A[i - 1];
+    arr->A[0] = 0;
+}
+
+/*Rotate function*/
+void RotateLeft(struct Array *arr) {
+    int first = arr->A[0];
+    for (int i = 0; i < arr->length - 1; i++)
+        arr->A[i] = arr->A[i + 1];
+    arr->A[arr->length - 1] = first;
+}
+
+void RotateRight(struct Array *arr) {
+    int last = arr->A[arr->length - 1];
+    for (int i = arr->length - 1; i > 0; i--)
+        arr->A[i] = arr->A[i - 1];
+    arr->A[0] = last;
+}
+
+/*Merge function*/
+struct Array Merge(struct Array a, struct Array b) {
+    struct Array c;
+    int i = 0, j = 0, k = 0;
+    c.size = 50;
+
+    while (i < a.length && j < b.length) {
+        if (a.A[i] < b.A[j]) c.A[k++] = a.A[i++];
+        else                 c.A[k++] = b.A[j++];
+    }
+    while (i < a.length) c.A[k++] = a.A[i++];
+    while (j < b.length) c.A[k++] = b.A[j++];
+
+    c.length = k;
+    return c;
+}
+
+/*Sum/Average function*/
+int Sum(struct Array arr) {
+    int s = 0;
+    for (int i = 0; i < arr.length; i++)
+        s += arr.A[i];
+    return s;
+}
+
+float Avg(struct Array arr) {
+    return (float)Sum(arr) / arr.length;
+}
+
+/*Testing function (int main)*/
+
+int main(void) {
+    struct Array arr = {{2, 3, 4, 5, 6}, 50, 5};
+    struct Array t, b = {{2, 8, 9}, 50, 3};
+
+    Append(&arr, 7);
+    Insert(&arr, 0, 1);
+    Delete(&arr, 2);          // removes the number 3 from the array
+    Set(&arr, 1, 3);          // the number 2 becomes 3
+    printf("Array:        "); Display(arr);
+
+    printf("Linear 5:     %d\n", LinearSearch(arr, 5));
+    printf("Binary 5:     %d\n", BinarySearch(arr, 5));
+    printf("Get(1):       %d\n", Get(arr, 1));
+    printf("Max / Min:    %d / %d\n", Max(arr), Min(arr));
+    printf("Sum / Avg:    %d / %.2f\n", Sum(arr), Avg(arr));
+
+    t = arr; Reverse(&t);      printf("Reverse:      "); Display(t);
+    t = arr; ShiftLeft(&t);    printf("Shift left:   "); Display(t);
+    t = arr; ShiftRight(&t);   printf("Shift right:  "); Display(t);
+    t = arr; RotateLeft(&t);   printf("Rotate left:  "); Display(t);
+    t = arr; RotateRight(&t);  printf("Rotate right: "); Display(t);
+
+    t = Merge(arr, b);
+    printf("Merged:       "); Display(t);
+    return 0;
+}
